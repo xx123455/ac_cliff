@@ -1,0 +1,119 @@
+project:
+  name: "ac_cliff"
+  description: "分子活性断崖预测系统"
+  seed: 42
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  targets:
+    - "CHEMBL203"
+    - "CHEMBL204_Ki"
+    - "CHEMBL214_Ki"
+    - "CHEMBL218_EC50"
+    - "CHEMBL219_Ki"
+    - "CHEMBL228_Ki"
+    - "CHEMBL231_Ki"
+    - "CHEMBL233_Ki"
+    - "CHEMBL234_Ki"
+    - "CHEMBL235_EC50"
+    - "CHEMBL236_Ki"
+    - "CHEMBL237_Ki"
+    - "CHEMBL237_EC50"
+    - "CHEMBL238_Ki"
+    - "CHEMBL239_EC50"
+    - "CHEMBL244_Ki"
+    - "CHEMBL264_Ki"
+    - "CHEMBL1862_Ki"
+    - "CHEMBL1871_Ki"
+    - "CHEMBL2147_Ki"
+    - "CHEMBL2047_EC50"
+    - "CHEMBL2971_Ki"
+    - "CHEMBL4005_Ki"
+  ecfp:
+    radius: 2
+    n_bits: 2048
+  cliff:
+    similarity_threshold: 0.7
+    potency_diff_threshold: 1.0
+    method: "similarity"
+  split:
+    method: "stratified"
+    train_ratio: 0.8
+    val_ratio: 0.1
+    test_ratio: 0.1
+
+models:
+  mlp:
+    hidden_dims: [512, 256, 128]
+    dropout: 0.3
+    learning_rate: 0.0005
+    weight_decay: 0.0001
+    batch_size: 32
+    epochs: 200
+    patience: 25
+
+  rf:
+    n_estimators: 500
+    max_depth: 20
+    min_samples_split: 5
+    min_samples_leaf: 2
+
+  gcn:
+    hidden_dim: 128
+    num_layers: 3
+    dropout: 0.3
+    learning_rate: 0.0005
+    weight_decay: 0.0001
+    batch_size: 32
+    epochs: 200
+    patience: 25
+
+  gin:
+    hidden_dim: 128
+    num_layers: 3
+    dropout: 0.3
+    learning_rate: 0.0005
+    weight_decay: 0.0001
+    batch_size: 32
+    epochs: 200
+    patience: 25
+
+  cliff_aware:
+    ecfp_hidden_dims: [512, 256]
+    gnn_hidden_dim: 128
+    gnn_num_layers: 3
+    fusion_hidden_dim: 256
+    fusion_output_dim: 128
+    dropout: 0.3
+    learning_rate: 0.0005
+    weight_decay: 0.0001
+    batch_size: 32
+    epochs: 200
+    patience: 25
+    triplet_margin: 1.0
+    triplet_weight: 0.3
+    gnn_type: "gin"
+
+training:
+  device: "cpu"
+  num_workers: 0
+  save_dir: "checkpoints"
+  log_dir: "results/logs"
+
+evaluation:
+  metrics:
+    - "rmse"
+    - "mae"
+    - "r2"
+    - "rmse_cliff"
+    - "mae_cliff"
+    - "r2_cliff"
+  cliff_metrics_ratio: true
+  bootstrap_samples: 1000
+  confidence_level: 0.95
+
+visualization:
+  save_dir: "results/figures"
+  dpi: 300
+  format: "png"
